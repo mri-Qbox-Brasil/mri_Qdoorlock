@@ -39,6 +39,8 @@ local function createDoor(door)
 			AddDoorToSystem(double[i].hash, double[i].model, double[i].coords.x, double[i].coords.y, double[i].coords.z, false, false, false)
 			DoorSystemSetDoorState(double[i].hash, 4, false, false)
 			DoorSystemSetDoorState(double[i].hash, door.state, false, false)
+			-- Applied on load too, or a held door only stays open after someone toggles it.
+			DoorSystemSetHoldOpen(double[i].hash, door.holdOpen == true and door.state == 0)
 
 			if door.doorRate or not door.auto then
 				DoorSystemSetAutomaticRate(double[i].hash, door.doorRate or 10.0, false, false)
@@ -48,6 +50,7 @@ local function createDoor(door)
 		AddDoorToSystem(door.hash, door.model, door.coords.x, door.coords.y, door.coords.z, false, false, false)
 		DoorSystemSetDoorState(door.hash, 4, false, false)
 		DoorSystemSetDoorState(door.hash, door.state, false, false)
+		DoorSystemSetHoldOpen(door.hash, door.holdOpen == true and door.state == 0)
 
 		if door.doorRate or not door.auto then
 			DoorSystemSetAutomaticRate(door.hash, door.doorRate or 10.0, false, false)
@@ -160,16 +163,14 @@ RegisterNetEvent('ox_doorlock:setState', function(id, state, source, data)
 		DoorSystemSetDoorState(double[1].hash, door.state, false, false)
 		DoorSystemSetDoorState(double[2].hash, door.state, false, false)
 
-		if door.holdOpen then
-			DoorSystemSetHoldOpen(double[1].hash, door.state == 0)
-			DoorSystemSetHoldOpen(double[2].hash, door.state == 0)
-		end
+		DoorSystemSetHoldOpen(double[1].hash, door.holdOpen == true and door.state == 0)
+		DoorSystemSetHoldOpen(double[2].hash, door.holdOpen == true and door.state == 0)
 
 		while door.state == 1 and (not IsDoorClosed(double[1].hash) or not IsDoorClosed(double[2].hash)) do Wait(0) end
 	else
 		DoorSystemSetDoorState(door.hash, door.state, false, false)
 
-		if door.holdOpen then DoorSystemSetHoldOpen(door.hash, door.state == 0) end
+		DoorSystemSetHoldOpen(door.hash, door.holdOpen == true and door.state == 0)
 		while door.state == 1 and not IsDoorClosed(door.hash) do Wait(0) end
 	end
 
